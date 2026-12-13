@@ -7,3 +7,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# 仅本地保留，不纳入公开仓库
+store/上架清单.md
+store/商店文案.md
