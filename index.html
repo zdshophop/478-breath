@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-7-8 呼吸 · T-Rex 3 草图</title>
+<style>
+  :root{
+    --c:#3EDCC8;
+    --ink:#eaf2f9;
+    --dim:#6c7a8a;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:radial-gradient(circle at 50% 18%,#141e28 0%,#080b0f 58%,#04060a 100%);
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:24px;overflow:hidden;
+    -webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .brand{
+    font-size:11px;letter-spacing:.34em;color:#5c6a79;text-transform:uppercase;
+  }
+  .brand b{color:#93a3b4;font-weight:600;letter-spacing:.22em;}
+
+  /* ---------- 表盘 ---------- */
+  .watch{
+    position:relative;width:480px;height:480px;border-radius:50%;
+    background:#000;
+    box-shadow:
+      0 0 0 9px #10151b,
+      0 0 0 11px #262e38,
+      0 0 0 12px #0a0e12,
+      0 36px 80px -20px rgba(0,0,0,.95),
+      inset 0 0 70px rgba(255,255,255,.035);
+    overflow:hidden;
+    cursor:pointer;
+  }
+
+  .dial{position:absolute;inset:0;width:100%;height:100%;display:block;}
+
+  .trace{fill:none;stroke:#fff;stroke-opacity:.065;stroke-width:18;}
+  .trace-in{fill:none;stroke:#fff;stroke-opacity:.03;stroke-width:1.2;}
+
+  .prog{
+    fill:none;stroke:var(--c);stroke-width:18;stroke-linecap:round;
+    stroke-dasharray:1000;
+    transform:rotate(-90deg);transform-origin:240px 240px;
+    filter:drop-shadow(0 0 10px color-mix(in srgb, var(--c) 70%, transparent));
+    transition:stroke .45s ease, opacity .35s ease;
+  }
+
+  .glow{
+    position:absolute;left:50%;top:50%;width:330px;height:330px;
+    margin:-165px 0 0 -165px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle, color-mix(in srgb,var(--c) 46%, transparent) 0%,
+               color-mix(in srgb,var(--c) 12%, transparent) 55%, transparent 72%);
+    opacity:.5;transform:scale(.8);
+    transition:opacity .5s ease;
+  }
+
+  .ripple{
+    position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    box-shadow:inset 0 0 0 2px var(--c);opacity:0;
+  }
+  .ripple.go{animation:rip .85s ease-out;}
+  @keyframes rip{
+    0%{opacity:.55;transform:scale(.86);}
+    100%{opacity:0;transform:scale(1.02);}
+  }
+
+  /* ---------- 中间文字 ---------- */
+  .hud{position:absolute;inset:0;pointer-events:none;}
+
+  .dots{
+    position:absolute;top:97px;left:0;width:100%;
+    display:flex;justify-content:center;gap:10px;
+  }
+  .dots i{
+    width:6px;height:6px;border-radius:50%;background:#243040;
+    transition:background .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .dots i.on{background:#8fd8cd;opacity:.75;}
+  .dots i.cur{background:var(--c);transform:scale(1.5);box-shadow:0 0 10px var(--c);}
+
+  .phase{
+    position:absolute;top:130px;left:0;width:100%;text-align:center;
+    font-size:20px;font-weight:500;letter-spacing:.5em;text-indent:.5em;
+    color:var(--c);transition:color .4s ease;
+  }
+
+  .num{
+    position:absolute;top:166px;left:0;width:100%;text-align:center;
+    font-size:150px;line-height:.95;font-weight:200;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;color:#f4f9ff;
+    text-shadow:0 0 40px color-mix(in srgb,var(--c) 28%, transparent);
+  }
+
+  .meta{
+    position:absolute;top:318px;left:0;width:100%;text-align:center;
+    font-size:12.5px;letter-spacing:.16em;color:var(--dim);
+  }
+
+  .roundchip{
+    position:absolute;top:388px;left:0;width:100%;text-align:center;
+    font-size:12px;letter-spacing:.14em;color:#4f5c6a;
+    padding:8px 0;cursor:pointer;
+    transition:color .2s ease, opacity .3s ease;
+  }
+  .roundchip:hover{color:#93a3b4;}
+
+  /* 设置模式的三个点击区 */
+  .zone{position:absolute;top:0;height:100%;width:33.34%;display:none;}
+  .zone.on{display:block;}
+  .z1{left:0;} .z2{left:33.33%;} .z3{left:66.67%;}
+
+  .zone-hint{
+    position:absolute;bottom:96px;width:100%;text-align:center;
+    font-size:11.5px;color:#3f4b58;letter-spacing:.1em;
+  }
+
+  /* ---------- 说明 ---------- */
+  .legend{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    font-size:12.5px;color:#6b7887;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 13px;border-radius:999px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.07);
+    color:#b9c6d4;
+  }
+  .chip s{width:7px;height:7px;border-radius:50%;display:block;}
+  .dot-in{background:#3EDCC8;box-shadow:0 0 8px #3EDCC8;}
+  .dot-hold{background:#FFC24B;box-shadow:0 0 8px #FFC24B;}
+  .dot-out{background:#7C8CFF;box-shadow:0 0 8px #7C8CFF;}
+  .hint{color:#4d5967;font-size:12px;letter-spacing:.08em;}
+</style>
+</head>
+<body>
+
+  <div class="brand"><b>AMAZFIT T-REX 3</b> · 1.5″ AMOLED · 480 × 480</div>
+
+  <div class="watch" id="watch">
+    <svg class="dial" viewBox="0 0 480 480">
+      <circle class="trace-in" cx="240" cy="240" r="170"/>
+      <circle class="trace" cx="240" cy="240" r="206"/>
+      <circle class="prog" id="prog" cx="240" cy="240" r="206"/>
+    </svg>
+
+    <div class="glow" id="glow"></div>
+    <div class="ripple" id="ripple"></div>
+
+    <div class="hud">
+      <div class="dots" id="dots"></div>
+      <div class="phase" id="phase">准 备</div>
+      <div class="num" id="num">4</div>
+      <div class="meta" id="meta">轻触表盘开始</div>
+    </div>
+
+    <div class="roundchip" id="chip">轮数 4 ›</div>
+
+    <div class="zone z1" id="z1"><div class="zone-hint">← 减少</div></div>
+    <div class="zone z2" id="z2"><div class="zone-hint">确定</div></div>
+    <div class="zone z3" id="z3"><div class="zone-hint">增加 →</div></div>
+  </div>
+
+  <div class="legend">
+    <span class="chip"><s class="dot-in"></s>吸气 4 秒</span>
+    <span class="chip"><s class="dot-hold"></s>屏息 7 秒</span>
+    <span class="chip"><s class="dot-out"></s>呼气 8 秒</span>
+    <span class="chip" id="total">4 轮 · 共 76 秒</span>
+  </div>
+  <div class="hint">点表盘 = 开始 / 暂停　·　点「轮数」可改循环次数（1–12）</div>
+
+<script>
+(function(){
+  const PHASES = [
+    { k:'in',   label:'吸 气', s:4, c:'#3EDCC8' },
+    { k:'hold', label:'屏 息', s:7, c:'#FFC24B' },
+    { k:'out',  label:'呼 气', s:8, c:'#7C8CFF' }
+  ];
+  const ROUNDS_MIN = 1, ROUNDS_MAX = 12;
+  const CYCLE = PHASES.reduce((a,b)=>a+b.s, 0);
+
+  const root = document.documentElement;
+  const watch  = document.getElementById('watch');
+  const prog   = document.getElementById('prog');
+  const glow   = document.getElementById('glow');
+  const ripple = document.getElementById('ripple');
+  const phaseEl= document.getElementById('phase');
+  const numEl  = document.getElementById('num');
+  const metaEl = document.getElementById('meta');
+  const dotsEl = document.getElementById('dots');
+  const chipEl = document.getElementById('chip');
+  const totalEl= document.getElementById('total');
+  const z1 = document.getElementById('z1'), z2 = document.getElementById('z2'), z3 = document.getElementById('z3');
+
+  let state = 'idle';   // idle | running | paused | config | done
+  let pi = 0, round = 1, e = 0, last = 0;
+  let rounds = parseInt(localStorage.getItem('rounds478') || '4', 10);
+  if (!rounds || rounds < ROUNDS_MIN || rounds > ROUNDS_MAX) rounds = 4;
+
+  const $c = v => root.style.setProperty('--c', v);
+
+  function buildDots(){
+    dotsEl.innerHTML = ''
+    for (let i = 0; i < rounds; i++) dotsEl.appendChild(document.createElement('i'))
+  }
+
+  function ring(v, opacity){
+    prog.style.strokeDashoffset = (1000 * (1 - v)).toFixed(2);
+    prog.style.opacity = opacity;
+    glow.style.transform = 'scale(' + (0.60 + 0.46 * v).toFixed(3) + ')';
+    glow.style.opacity = (0.14 + 0.42 * v).toFixed(3);
+  }
+
+  function paintDots(){
+    const kids = dotsEl.children;
+    for (let i = 0; i < kids.length; i++){
+      const done = i < round - 1 || state === 'done';
+      kids[i].classList.toggle('on', done);
+      kids[i].classList.toggle('cur', i === round - 1 && state !== 'done' && state !== 'config');
+    }
+  }
+
+  function showZones(on){
+    ;[z1,z2,z3].forEach(z => z.classList.toggle('on', on));
+    chipEl.style.display = (state === 'idle') ? 'block' : 'none';
+  }
+
+  function render(){
+    const ph = PHASES[pi];
+
+    if (state === 'idle'){
+      pi = 0;
+      $c('#3EDCC8');
+      ring(1, .35);
+      phaseEl.textContent = '准 备';
+      numEl.textContent = '4'; numEl.style.fontSize = '150px'; numEl.style.color = '#f4f9ff';
+      metaEl.textContent = '轻触表盘开始';
+      chipEl.textContent = '轮数 ' + rounds + ' ›';
+      totalEl.textContent = rounds + ' 轮 · 共 ' + (rounds * CYCLE) + ' 秒';
+      showZones(false); paintDots();
+      return;
+    }
+
+    if (state === 'config'){
+      $c('#3EDCC8');
+      ring(rounds / ROUNDS_MAX, .5);
+      phaseEl.textContent = '轮 数';
+      numEl.textContent = rounds; numEl.style.fontSize = '150px'; numEl.style.color = '#f4f9ff';
+      metaEl.textContent = '左减 · 右加 · 中间确定';
+      totalEl.textContent = rounds + ' 轮 · 共 ' + (rounds * CYCLE) + ' 秒';
+      showZones(true); paintDots();
+      return;
+    }
+
+    if (state === 'done'){
+      $c('#8FD8CD');
+      ring(1, .35);
+      phaseEl.textContent = '完 成';
+      numEl.textContent = fmt(rounds * CYCLE); numEl.style.fontSize = '74px';
+      metaEl.textContent = rounds + ' 轮结束 · 轻触重来';
+      showZones(false); paintDots();
+      return;
+    }
+
+    const dur = ph.s * 1000;
+    const p = Math.min(1, e / dur);
+    const v = ph.k === 'in' ? p : (ph.k === 'hold' ? 1 : 1 - p);
+    const remain = Math.max(1, Math.ceil((dur - e) / 1000));
+
+    $c(ph.c);
+    ring(v, state === 'paused' ? .45 : 1);
+    phaseEl.textContent = state === 'paused' ? '已暂停' : ph.label;
+    numEl.textContent = remain; numEl.style.fontSize = '150px';
+    numEl.style.color = state === 'paused' ? '#93a3b4' : '#f4f9ff';
+    metaEl.textContent = '第 ' + round + ' / ' + rounds + ' 轮';
+    showZones(false); paintDots();
+  }
+
+  const fmt = s => Math.floor(s/60) + ':' + String(Math.round(s%60)).padStart(2,'0');
+
+  function pulse(){
+    ripple.classList.remove('go');
+    void ripple.offsetWidth;
+    ripple.classList.add('go');
+  }
+
+  function advance(){
+    pi++;
+    if (pi >= PHASES.length){
+      pi = 0; round++;
+      if (round > rounds){ state = 'done'; return; }
+    }
+    pulse();
+  }
+
+  function tick(t){
+    if (!last) last = t;
+    let dt = t - last; last = t;
+    if (dt > 200) dt = 16;
+    if (state === 'running'){
+      e += dt;
+      const dur = PHASES[pi].s * 1000;
+      while (e >= dur && state === 'running'){ e -= dur; advance(); }
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function toggle(){
+    if (state === 'idle'){ state = 'running'; pi = 0; round = 1; e = 0; last = 0; pulse(); }
+    else if (state === 'running'){ state = 'paused'; }
+    else if (state === 'paused'){ state = 'running'; last = 0; }
+    else if (state === 'done'){ state = 'idle'; pi = 0; round = 1; e = 0; last = 0; }
+    render();
+  }
+
+  watch.addEventListener('click', ev => {
+    if (state === 'config') return;
+    toggle();
+  });
+
+  chipEl.addEventListener('click', ev => {
+    ev.stopPropagation();
+    if (state !== 'idle') return;
+    state = 'config'; last = 0;
+    render();
+  });
+
+  function setRounds(d){
+    const n = Math.min(ROUNDS_MAX, Math.max(ROUNDS_MIN, rounds + d));
+    if (n === rounds) return;
+    rounds = n;
+    localStorage.setItem('rounds478', String(rounds));
+    buildDots();
+    render();
+  }
+
+  z1.addEventListener('click', ev => { ev.stopPropagation(); setRounds(-1); });
+  z3.addEventListener('click', ev => { ev.stopPropagation(); setRounds(1); });
+  z2.addEventListener('click', ev => {
+    ev.stopPropagation();
+    state = 'idle'; pi = 0; round = 1; e = 0; last = 0;
+    render();
+  });
+
+  window.addEventListener('keydown', ev => {
+    if (ev.code === 'Space'){ ev.preventDefault(); if (state !== 'config') toggle(); }
+    if (ev.key === 'r' || ev.key === 'R'){ state = 'idle'; pi = 0; round = 1; e = 0; render(); }
+    if (state === 'config'){
+      if (ev.key === 'ArrowLeft') setRounds(-1);
+      if (ev.key === 'ArrowRight') setRounds(1);
+      if (ev.key === 'Enter'){ state = 'idle'; render(); }
+    }
+  });
+
+  function fit(){
+    const s = Math.min(1, (window.innerHeight - 180) / 480, (window.innerWidth - 48) / 480);
+    watch.style.transform = 'scale(' + Math.max(.62, s).toFixed(3) + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  buildDots();
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
